@@ -116,65 +116,7 @@ window.__FTGS_HANDOFF__ = {
       },
       "summary_zh": "反光木地板原本深度塌陷、法线波浪起伏，白地毯存在鞋坑，动态池底部有大片反光噪点。接入 DMap 平面静态先验与相机级静态约束后，地板与黑色幕布恢复激光级平整，4K 全 600 帧 PSNR 提升 +0.22 dB（25.36 → 25.58 dB），动态背景泄漏由 3.37% 降至 0.44%（中帧 0.14%，降低 23 倍）。",
       "summary_en": "Specular wood floor previously collapsed in depth with wavy normals, rug shoe pits, and sparkling dynamic leakage. With DMap planar prior + camera-level containment, floor/curtains become laser-flat, 4K 600f PSNR rises +0.22 dB (25.36 -> 25.58 dB), and dynamic BG leak drops 8x (3.37% -> 0.44%, mid-frame 0.14%).",
-      "cli": "./scripts/run.sh kokoni/dancer --whole --dmap-static-prior",
-      "glb": {
-        "script": "assets/glbs/kokoni_dancer.js",
-        "camera_count": 22,
-        "total_rig_cams": 67,
-        "timeline": {
-          "t_start": 4.005,
-          "t_end": 6.004,
-          "duration": 1.998,
-          "fi_start": 240,
-          "fi_end": 360,
-          "n_frames": 600,
-          "is_full_clip": false
-        },
-        "passes": [
-          {
-            "step": 0,
-            "key": "after_full",
-            "label": "After · Full (DMap)",
-            "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 228141
-          },
-          {
-            "step": 1,
-            "key": "after_static",
-            "label": "After · Static Only",
-            "label_zh": "优化后 · 仅静态背景",
-            "points": 156141
-          },
-          {
-            "step": 2,
-            "key": "after_dynamic",
-            "label": "After · Dynamic Only",
-            "label_zh": "优化后 · 仅动态前景",
-            "points": 72000
-          },
-          {
-            "step": 3,
-            "key": "before_full",
-            "label": "Before · Full (Baseline)",
-            "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 189935
-          },
-          {
-            "step": 4,
-            "key": "before_static",
-            "label": "Before · Static Only",
-            "label_zh": "优化前 · 仅静态背景",
-            "points": 117935
-          },
-          {
-            "step": 5,
-            "key": "before_dynamic",
-            "label": "Before · Dynamic Only",
-            "label_zh": "优化前 · 仅动态前景",
-            "points": 72000
-          }
-        ]
-      }
+      "cli": "./scripts/run.sh kokoni/dancer --whole --dmap-static-prior"
     },
     {
       "id": "enerf_actor3_full",
@@ -264,7 +206,7 @@ window.__FTGS_HANDOFF__ = {
       "video_sep": "assets/videos/02_enerf_actor3_full_separation.mp4",
       "video_cmp": null,
       "metrics_after": {
-        "native_psnr": 22.383,
+        "native_psnr": 22.65,
         "res": "1920x1080",
         "full_640": 22.1,
         "fg_640": 22.64,
@@ -289,65 +231,7 @@ window.__FTGS_HANDOFF__ = {
       },
       "summary_zh": "无人工前景掩码的 1050 帧室外长序列。Baseline 动态池存在大片雪花状混凝土墙泄漏（9.56%），右侧墙面边缘拉糊；开启 DMap 后动态泄漏暴降 8.5 倍至 1.13%（仅保留人物与动态投射阴影），前景人物 PSNR 提升 +0.49 dB，地面与墙面法线平滑且右侧墙面纹理恢复清晰。",
       "summary_en": "Unmasked 1050-frame outdoor take. Baseline leaked a speckled wall snowstorm (9.56%) with a smeared right wall edge. DMap + containment slashes dynamic leak 8.5x to 1.13% (actor + true cast shadow only), raises FG PSNR +0.49 dB, flattens floor/wall normals, and restores crisp right-wall texture.",
-      "cli": "./scripts/run.sh enerf/actor3 --whole --dmap-static-prior",
-      "glb": {
-        "script": "assets/glbs/enerf_actor3_full.js",
-        "camera_count": 18,
-        "total_rig_cams": 18,
-        "timeline": {
-          "t_start": 7.65,
-          "t_end": 9.85,
-          "duration": 2.2,
-          "fi_start": 459,
-          "fi_end": 591,
-          "n_frames": 1050,
-          "is_full_clip": false
-        },
-        "passes": [
-          {
-            "step": 0,
-            "key": "after_full",
-            "label": "After · Full (DMap)",
-            "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 230336
-          },
-          {
-            "step": 1,
-            "key": "after_static",
-            "label": "After · Static Only",
-            "label_zh": "优化后 · 仅静态背景",
-            "points": 158336
-          },
-          {
-            "step": 2,
-            "key": "after_dynamic",
-            "label": "After · Dynamic Only",
-            "label_zh": "优化后 · 仅动态前景",
-            "points": 72000
-          },
-          {
-            "step": 3,
-            "key": "before_full",
-            "label": "Before · Full (Baseline)",
-            "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 190850
-          },
-          {
-            "step": 4,
-            "key": "before_static",
-            "label": "Before · Static Only",
-            "label_zh": "优化前 · 仅静态背景",
-            "points": 118850
-          },
-          {
-            "step": 5,
-            "key": "before_dynamic",
-            "label": "Before · Dynamic Only",
-            "label_zh": "优化前 · 仅动态前景",
-            "points": 72000
-          }
-        ]
-      }
+      "cli": "./scripts/run.sh enerf/actor3 --whole --dmap-static-prior"
     },
     {
       "id": "n3dv_coffee",
@@ -462,65 +346,7 @@ window.__FTGS_HANDOFF__ = {
       },
       "summary_zh": "室内强逆光窗户场景。DMap 静态先验 + 3D 种子重分类将原生 PSNR 提升至 25.37 dB（+0.14 dB），前景 PSNR 提升 +0.56 dB，动态池中人物肩部白色窗户光晕大幅清除（泄漏 3.53% → 1.82%），百叶窗与吧台法线显著更平整。注：32 帧短片段内调酒师下半躯干几乎未移位，正后方窗户仍留有一小块暗影。",
       "summary_en": "Backlit indoor bar scene. DMap prior + 3D seed reclassification raises native PSNR to 25.37 dB (+0.14 dB) and FG PSNR +0.56 dB, clears the white window halo around the bartender (leak 3.53% -> 1.82%), and flattens blinds/counter normals. Note: a small dark patch remains behind his near-stationary lower torso in this 1s clip.",
-      "cli": "./scripts/run_selected.sh n3dv/coffee_martini --start 0 --end 31 --dmap-static-prior",
-      "glb": {
-        "script": "assets/glbs/n3dv_coffee.js",
-        "camera_count": 18,
-        "total_rig_cams": 18,
-        "timeline": {
-          "t_start": 0.0,
-          "t_end": 1.033,
-          "duration": 1.033,
-          "fi_start": 0,
-          "fi_end": 31,
-          "n_frames": 32,
-          "is_full_clip": true
-        },
-        "passes": [
-          {
-            "step": 0,
-            "key": "after_full",
-            "label": "After · Full (DMap)",
-            "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 190277
-          },
-          {
-            "step": 1,
-            "key": "after_static",
-            "label": "After · Static Only",
-            "label_zh": "优化后 · 仅静态背景",
-            "points": 148954
-          },
-          {
-            "step": 2,
-            "key": "after_dynamic",
-            "label": "After · Dynamic Only",
-            "label_zh": "优化后 · 仅动态前景",
-            "points": 41323
-          },
-          {
-            "step": 3,
-            "key": "before_full",
-            "label": "Before · Full (Baseline)",
-            "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 154658
-          },
-          {
-            "step": 4,
-            "key": "before_static",
-            "label": "Before · Static Only",
-            "label_zh": "优化前 · 仅静态背景",
-            "points": 106668
-          },
-          {
-            "step": 5,
-            "key": "before_dynamic",
-            "label": "Before · Dynamic Only",
-            "label_zh": "优化前 · 仅动态前景",
-            "points": 47990
-          }
-        ]
-      }
+      "cli": "./scripts/run_selected.sh n3dv/coffee_martini --start 0 --end 31 --dmap-static-prior"
     },
     {
       "id": "tech_birthday",
@@ -635,65 +461,7 @@ window.__FTGS_HANDOFF__ = {
       },
       "summary_zh": "高遮挡复杂室内场景。Baseline 静态池右侧因 2D 视觉包络误判出现大片全黑空洞，动态池中央漫画墙上存在巨型白色星芒射线；开启 DMap 遮挡后平面防外溢、3D 背景点回收及墙后僵尸点抑制后，静态背景 PSNR 提升 +1.50 dB，中央星芒 100% 清除，动态背景泄漏由 24.09%（v1 32.55%）降至 9.50%。",
       "summary_en": "High-clutter indoor party scene. Baseline had a massive black void on the right static wall and giant white starburst streaks across the center comic wall in the dynamic pool. DMap occluder-safe plane projection, 3D static rescue, and behind-wall zombie pruning boost Static BG +1.50 dB, eliminate center starbursts 100%, and cut dynamic leak from 24.09% (v1 32.55%) to 9.50%.",
-      "cli": "./scripts/run_selected.sh technicolor/birthday --start 80 --end 111 --dmap-static-prior",
-      "glb": {
-        "script": "assets/glbs/tech_birthday.js",
-        "camera_count": 16,
-        "total_rig_cams": 16,
-        "timeline": {
-          "t_start": 0.0,
-          "t_end": 1.033,
-          "duration": 1.033,
-          "fi_start": 0,
-          "fi_end": 31,
-          "n_frames": 32,
-          "is_full_clip": true
-        },
-        "passes": [
-          {
-            "step": 0,
-            "key": "after_full",
-            "label": "After · Full (DMap)",
-            "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 209315
-          },
-          {
-            "step": 1,
-            "key": "after_static",
-            "label": "After · Static Only",
-            "label_zh": "优化后 · 仅静态背景",
-            "points": 147315
-          },
-          {
-            "step": 2,
-            "key": "after_dynamic",
-            "label": "After · Dynamic Only",
-            "label_zh": "优化后 · 仅动态前景",
-            "points": 62000
-          },
-          {
-            "step": 3,
-            "key": "before_full",
-            "label": "Before · Full (Baseline)",
-            "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 172187
-          },
-          {
-            "step": 4,
-            "key": "before_static",
-            "label": "Before · Static Only",
-            "label_zh": "优化前 · 仅静态背景",
-            "points": 110187
-          },
-          {
-            "step": 5,
-            "key": "before_dynamic",
-            "label": "Before · Dynamic Only",
-            "label_zh": "优化前 · 仅动态前景",
-            "points": 62000
-          }
-        ]
-      }
+      "cli": "./scripts/run_selected.sh technicolor/birthday --start 80 --end 111 --dmap-static-prior"
     },
     {
       "id": "enerf_actor3_clip",
@@ -808,65 +576,7 @@ window.__FTGS_HANDOFF__ = {
       },
       "summary_zh": "带前景掩码的标准基准片段。叠加 DMap 静态几何先验后，原本混凝土墙与地面的椒盐状法线噪声被彻底抚平，动态背景泄漏维持在 ~0.2% 极低本底（0.21% → 0.22%）。",
       "summary_en": "Masked benchmark clip. Adding DMap static prior smooths out baseline salt-and-pepper normal noise on both the concrete wall and stone floor while keeping dynamic BG leak at the ~0.2% noise floor (0.21% -> 0.22%).",
-      "cli": "./scripts/run_selected.sh enerf/actor3 --start 848 --end 879 --dmap-static-prior",
-      "glb": {
-        "script": "assets/glbs/enerf_actor3_clip.js",
-        "camera_count": 18,
-        "total_rig_cams": 18,
-        "timeline": {
-          "t_start": 0.0,
-          "t_end": 0.517,
-          "duration": 0.517,
-          "fi_start": 0,
-          "fi_end": 31,
-          "n_frames": 32,
-          "is_full_clip": true
-        },
-        "passes": [
-          {
-            "step": 0,
-            "key": "after_full",
-            "label": "After · Full (DMap)",
-            "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 208631
-          },
-          {
-            "step": 1,
-            "key": "after_static",
-            "label": "After · Static Only",
-            "label_zh": "优化后 · 仅静态背景",
-            "points": 146631
-          },
-          {
-            "step": 2,
-            "key": "after_dynamic",
-            "label": "After · Dynamic Only",
-            "label_zh": "优化后 · 仅动态前景",
-            "points": 62000
-          },
-          {
-            "step": 3,
-            "key": "before_full",
-            "label": "Before · Full (Baseline)",
-            "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 172330
-          },
-          {
-            "step": 4,
-            "key": "before_static",
-            "label": "Before · Static Only",
-            "label_zh": "优化前 · 仅静态背景",
-            "points": 110330
-          },
-          {
-            "step": 5,
-            "key": "before_dynamic",
-            "label": "Before · Dynamic Only",
-            "label_zh": "优化前 · 仅动态前景",
-            "points": 62000
-          }
-        ]
-      }
+      "cli": "./scripts/run_selected.sh enerf/actor3 --start 848 --end 879 --dmap-static-prior"
     },
     {
       "id": "dymv_dunhuang",
@@ -949,30 +659,7 @@ window.__FTGS_HANDOFF__ = {
       "metrics_before": null,
       "summary_zh": "黑背景多视角人体纯动态基线回归验收：原生 1080p 平均 PSNR 31.56 dB，飘带、水袖、地面深度与表面法线锐利无伪影（黑背景场景无需开启 DMap 静态背景先验）。",
       "summary_en": "Black-backdrop dynamic-only regression verification: 31.56 dB native 1080p PSNR with crisp ribbons, sleeves, floor depth, and smooth normals (no static background prior needed).",
-      "cli": "./scripts/run_selected.sh dymvhuman/dunhuang --start 0 --end 49",
-      "glb": {
-        "script": "assets/glbs/dymv_dunhuang.js",
-        "camera_count": 22,
-        "total_rig_cams": 60,
-        "timeline": {
-          "t_start": 0.0,
-          "t_end": 1.96,
-          "duration": 1.96,
-          "fi_start": 0,
-          "fi_end": 49,
-          "n_frames": 50,
-          "is_full_clip": true
-        },
-        "passes": [
-          {
-            "step": 0,
-            "key": "after_full",
-            "label": "Full 4DGS (Black Backdrop)",
-            "label_zh": "完整 4DGS (黑背景纯动态)",
-            "points": 96000
-          }
-        ]
-      }
+      "cli": "./scripts/run_selected.sh dymvhuman/dunhuang --start 0 --end 49"
     },
     {
       "id": "hifi_dancing",
@@ -1055,31 +742,8 @@ window.__FTGS_HANDOFF__ = {
       "metrics_before": null,
       "summary_zh": "4K RGBA 黑背景人体纯动态回归验收：原生 3736×2101 平均 PSNR 28.92 dB，裙褶、手指、发丝与法线细腻平滑，零悬浮噪点。",
       "summary_en": "4K RGBA dynamic-only regression verification: 28.92 dB native 3736x2101 PSNR with ultra-sharp dress pleats, fingers, hair, and zero floaters.",
-      "cli": "./scripts/run_selected.sh hifihuman/dancing --start 0 --end 31",
-      "glb": {
-        "script": "assets/glbs/hifi_dancing.js",
-        "camera_count": 22,
-        "total_rig_cams": 81,
-        "timeline": {
-          "t_start": 0.0,
-          "t_end": 1.033,
-          "duration": 1.033,
-          "fi_start": 0,
-          "fi_end": 31,
-          "n_frames": 32,
-          "is_full_clip": true
-        },
-        "passes": [
-          {
-            "step": 0,
-            "key": "after_full",
-            "label": "Full 4DGS (Black Backdrop)",
-            "label_zh": "完整 4DGS (黑背景纯动态)",
-            "points": 88000
-          }
-        ]
-      }
+      "cli": "./scripts/run_selected.sh hifihuman/dancing --start 0 --end 31"
     }
   ],
-  "renderer": "LoopMap Three.js r170 + Real-Time 2DGS Gaussian Splatting Engine"
+  "renderer": "Native FTGS-2D CUDA Web Viewer (Auto GPU Detection) / Native CUDA H.264 Videos"
 };
