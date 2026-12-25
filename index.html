@@ -336,7 +336,7 @@
       <div class="brand-sub" id="topSub">全 6 类数据集 7 组资产 · 任意视角交互 · 优化前后对照 · 可直接本地双击打开</div>
     </div>
   </div>
-  <span class="pill pill-loopmap" id="rendererBadge">LoopMap Viewer (weights/facebook_loopmap.zip)</span>
+  <span class="pill pill-loopmap" id="rendererBadge">2DGS Splat + LoopMap Viewer</span>
   <span class="pill pill-branch" id="branchBadge">branch: main / geometry</span>
   <div class="top-actions">
     <button class="btn accent" id="btnSummaryQuick" type="button">DMap 效果总结</button>
@@ -351,8 +351,8 @@
     <div class="modebar">
       <div class="tabs" role="tablist">
         <button class="tab active" data-mode="3d" type="button">
-          <span data-i18n="tab3d">3D 自由视角</span>
-          <span class="tag">LoopMap GLB</span>
+          <span data-i18n="tab3d">4DGS 实时高斯渲染</span>
+          <span class="tag">2DGS Splat</span>
         </button>
         <button class="tab" data-mode="multicam" type="button" data-i18n="tabMulti">多视角原生 CUDA (6 机位)</button>
         <button class="tab" data-mode="wipe" type="button" data-i18n="tabWipe">前后滑块对比</button>
@@ -467,7 +467,7 @@
       topTitle: "FTGS-4D · DMap 动静分离交接可视化台",
       topSub: "全 6 类数据集 7 组资产 · LoopMap 3D 自由视角 · 原生 CUDA 多视角与视频对照",
       btnSummaryQuick: "DMap 效果总结",
-      tab3d: "3D 自由视角",
+      tab3d: "4DGS 实时高斯渲染",
       tabMulti: "多视角原生 CUDA (6 机位)",
       tabWipe: "前后滑块对比",
       tabVideo: "动静分离视频",
@@ -479,7 +479,7 @@
       secBlack: "黑背景纯动态基线 (回归验收)",
       mcHint: "原生 CUDA 2DGS 光栅化 · 点击下方任意标定机位切换视角",
       wipeHint: "左右拖动分割线实时对比（支持键盘 ← / → 微调）",
-      loopmapTip: "4D 动态实时渲染播放中 · 切换上方图层不断播不丢视角 · 空格键暂停/播放",
+      loopmapTip: "实时 2DGS 深度排序高斯渲染播放中 · 可在下方切换 2DGS Splat / Point Cloud · 空格暂停/播放",
       copyCli: "复制复现命令",
       copied: "已复制 ✓",
       chLabels: { full: "完整渲染 Full", static: "仅静态背景 Static", dynamic: "仅动态前景 Dynamic", normal: "表面法线 Normals", depth: "深度图 Depth" },
@@ -488,7 +488,7 @@
       topTitle: "FTGS-4D · DMap Static/Dynamic Handoff Workbench",
       topSub: "7 Evaluated Assets across 6 Dataset Families · LoopMap 3D Viewer · Native CUDA Multi-View & Videos",
       btnSummaryQuick: "DMap Summary",
-      tab3d: "3D Free Orbit",
+      tab3d: "4DGS Live Splatting",
       tabMulti: "Multi-Cam Native CUDA (6 Views)",
       tabWipe: "Before / After Wipe",
       tabVideo: "Separation Videos",
@@ -500,7 +500,7 @@
       secBlack: "Black-Backdrop Dynamic Regression Checks",
       mcHint: "Native CUDA 2DGS rasterization · Click any calibrated camera below to switch viewpoint",
       wipeHint: "Drag divider horizontally to compare pixel-level differences",
-      loopmapTip: "Live 4D temporal playback · Switch layers without pausing or losing camera · Space play/pause",
+      loopmapTip: "Live depth-sorted 2DGS Gaussian Splatting · Toggle 2DGS Splat / Point Cloud below · Space play/pause",
       copyCli: "Copy CLI Command",
       copied: "Copied ✓",
       chLabels: { full: "Full Render", static: "Static Only", dynamic: "Dynamic Only", normal: "Surface Normals", depth: "Depth Map" },

@@ -122,11 +122,11 @@ window.__FTGS_HANDOFF__ = {
         "camera_count": 22,
         "total_rig_cams": 67,
         "timeline": {
-          "t_start": 3.905,
-          "t_end": 6.107,
-          "duration": 2.202,
-          "fi_start": 234,
-          "fi_end": 366,
+          "t_start": 4.005,
+          "t_end": 6.004,
+          "duration": 1.998,
+          "fi_start": 240,
+          "fi_end": 360,
           "n_frames": 600,
           "is_full_clip": false
         },
@@ -136,42 +136,42 @@ window.__FTGS_HANDOFF__ = {
             "key": "after_full",
             "label": "After · Full (DMap)",
             "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 126000
+            "points": 228141
           },
           {
             "step": 1,
             "key": "after_static",
             "label": "After · Static Only",
             "label_zh": "优化后 · 仅静态背景",
-            "points": 38000
+            "points": 156141
           },
           {
             "step": 2,
             "key": "after_dynamic",
             "label": "After · Dynamic Only",
             "label_zh": "优化后 · 仅动态前景",
-            "points": 88000
+            "points": 72000
           },
           {
             "step": 3,
             "key": "before_full",
             "label": "Before · Full (Baseline)",
             "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 126000
+            "points": 189935
           },
           {
             "step": 4,
             "key": "before_static",
             "label": "Before · Static Only",
             "label_zh": "优化前 · 仅静态背景",
-            "points": 38000
+            "points": 117935
           },
           {
             "step": 5,
             "key": "before_dynamic",
             "label": "Before · Dynamic Only",
             "label_zh": "优化前 · 仅动态前景",
-            "points": 88000
+            "points": 72000
           }
         ]
       }
@@ -295,11 +295,11 @@ window.__FTGS_HANDOFF__ = {
         "camera_count": 18,
         "total_rig_cams": 18,
         "timeline": {
-          "t_start": 7.55,
-          "t_end": 9.95,
-          "duration": 2.4,
-          "fi_start": 453,
-          "fi_end": 597,
+          "t_start": 7.65,
+          "t_end": 9.85,
+          "duration": 2.2,
+          "fi_start": 459,
+          "fi_end": 591,
           "n_frames": 1050,
           "is_full_clip": false
         },
@@ -309,42 +309,42 @@ window.__FTGS_HANDOFF__ = {
             "key": "after_full",
             "label": "After · Full (DMap)",
             "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 126000
+            "points": 230336
           },
           {
             "step": 1,
             "key": "after_static",
             "label": "After · Static Only",
             "label_zh": "优化后 · 仅静态背景",
-            "points": 38000
+            "points": 158336
           },
           {
             "step": 2,
             "key": "after_dynamic",
             "label": "After · Dynamic Only",
             "label_zh": "优化后 · 仅动态前景",
-            "points": 88000
+            "points": 72000
           },
           {
             "step": 3,
             "key": "before_full",
             "label": "Before · Full (Baseline)",
             "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 126000
+            "points": 190850
           },
           {
             "step": 4,
             "key": "before_static",
             "label": "Before · Static Only",
             "label_zh": "优化前 · 仅静态背景",
-            "points": 38000
+            "points": 118850
           },
           {
             "step": 5,
             "key": "before_dynamic",
             "label": "Before · Dynamic Only",
             "label_zh": "优化前 · 仅动态前景",
-            "points": 88000
+            "points": 72000
           }
         ]
       }
@@ -482,42 +482,42 @@ window.__FTGS_HANDOFF__ = {
             "key": "after_full",
             "label": "After · Full (DMap)",
             "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 67895
+            "points": 190277
           },
           {
             "step": 1,
             "key": "after_static",
             "label": "After · Static Only",
             "label_zh": "优化后 · 仅静态背景",
-            "points": 38000
+            "points": 148954
           },
           {
             "step": 2,
             "key": "after_dynamic",
             "label": "After · Dynamic Only",
             "label_zh": "优化后 · 仅动态前景",
-            "points": 29895
+            "points": 41323
           },
           {
             "step": 3,
             "key": "before_full",
             "label": "Before · Full (Baseline)",
             "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 74028
+            "points": 154658
           },
           {
             "step": 4,
             "key": "before_static",
             "label": "Before · Static Only",
             "label_zh": "优化前 · 仅静态背景",
-            "points": 38000
+            "points": 106668
           },
           {
             "step": 5,
             "key": "before_dynamic",
             "label": "Before · Dynamic Only",
             "label_zh": "优化前 · 仅动态前景",
-            "points": 36028
+            "points": 47990
           }
         ]
       }
@@ -655,42 +655,42 @@ window.__FTGS_HANDOFF__ = {
             "key": "after_full",
             "label": "After · Full (DMap)",
             "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 106000
+            "points": 209315
           },
           {
             "step": 1,
             "key": "after_static",
             "label": "After · Static Only",
             "label_zh": "优化后 · 仅静态背景",
-            "points": 38000
+            "points": 147315
           },
           {
             "step": 2,
             "key": "after_dynamic",
             "label": "After · Dynamic Only",
             "label_zh": "优化后 · 仅动态前景",
-            "points": 68000
+            "points": 62000
           },
           {
             "step": 3,
             "key": "before_full",
             "label": "Before · Full (Baseline)",
             "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 106000
+            "points": 172187
           },
           {
             "step": 4,
             "key": "before_static",
             "label": "Before · Static Only",
             "label_zh": "优化前 · 仅静态背景",
-            "points": 38000
+            "points": 110187
           },
           {
             "step": 5,
             "key": "before_dynamic",
             "label": "Before · Dynamic Only",
             "label_zh": "优化前 · 仅动态前景",
-            "points": 68000
+            "points": 62000
           }
         ]
       }
@@ -828,42 +828,42 @@ window.__FTGS_HANDOFF__ = {
             "key": "after_full",
             "label": "After · Full (DMap)",
             "label_zh": "优化后 · 完整场景 (DMap)",
-            "points": 106000
+            "points": 208631
           },
           {
             "step": 1,
             "key": "after_static",
             "label": "After · Static Only",
             "label_zh": "优化后 · 仅静态背景",
-            "points": 38000
+            "points": 146631
           },
           {
             "step": 2,
             "key": "after_dynamic",
             "label": "After · Dynamic Only",
             "label_zh": "优化后 · 仅动态前景",
-            "points": 68000
+            "points": 62000
           },
           {
             "step": 3,
             "key": "before_full",
             "label": "Before · Full (Baseline)",
             "label_zh": "优化前 · 完整场景 (基线)",
-            "points": 106000
+            "points": 172330
           },
           {
             "step": 4,
             "key": "before_static",
             "label": "Before · Static Only",
             "label_zh": "优化前 · 仅静态背景",
-            "points": 38000
+            "points": 110330
           },
           {
             "step": 5,
             "key": "before_dynamic",
             "label": "Before · Dynamic Only",
             "label_zh": "优化前 · 仅动态前景",
-            "points": 68000
+            "points": 62000
           }
         ]
       }
@@ -969,7 +969,7 @@ window.__FTGS_HANDOFF__ = {
             "key": "after_full",
             "label": "Full 4DGS (Black Backdrop)",
             "label_zh": "完整 4DGS (黑背景纯动态)",
-            "points": 105000
+            "points": 96000
           }
         ]
       }
@@ -1075,11 +1075,11 @@ window.__FTGS_HANDOFF__ = {
             "key": "after_full",
             "label": "Full 4DGS (Black Backdrop)",
             "label_zh": "完整 4DGS (黑背景纯动态)",
-            "points": 92000
+            "points": 88000
           }
         ]
       }
     }
   ],
-  "renderer": "LoopMap Three.js r170 4D GLB Viewer (weights/facebook_loopmap.zip)"
+  "renderer": "LoopMap Three.js r170 + Real-Time 2DGS Gaussian Splatting Engine"
 };
