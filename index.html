@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FTGS-4D · DMap 动静分离交接可视化台</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #090c11;
+    --panel: #0f141d;
+    --panel-2: #141b27;
+    --panel-3: #1a2333;
+    --border: #232d3f;
+    --border-strong: #324058;
+    --ink: #eef2f7;
+    --muted: #8b98ab;
+    --dim: #647286;
+    --after: #10b981;
+    --after-bg: rgba(16, 185, 129, .14);
+    --before: #f59e0b;
+    --before-bg: rgba(245, 158, 11, .14);
+    --loopmap: #e11d48;
+    --loopmap-bg: rgba(225, 29, 72, .14);
+    --blue: #38bdf8;
+    --radius: 10px;
+    --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "Inter", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); font-size: 13px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Top Header */
+  header.topbar {
+    flex: 0 0 54px; display: flex; align-items: center; gap: 14px;
+    padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+    z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 7px; flex: 0 0 auto;
+    background: linear-gradient(135deg, #e11d48 0%, #0ea5e9 100%);
+    display: grid; place-items: center; font-weight: 800; font-size: 12px; color: #fff;
+    letter-spacing: -.03em; box-shadow: 0 4px 14px rgba(225, 29, 72, .25);
+  }
+  .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -.01em; white-space: nowrap; }
+  .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+    border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+  }
+  .pill-loopmap { border-color: rgba(225, 29, 72, .4); background: var(--loopmap-bg); color: #fda4af; }
+  .pill-branch { font-family: var(--mono); color: #a7f3d0; border-color: rgba(16, 185, 129, .35); background: var(--after-bg); }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  button.btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--ink);
+    padding: 6px 11px; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 500;
+    cursor: pointer; transition: all .14s ease; display: inline-flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  button.btn:hover { border-color: var(--border-strong); background: var(--panel-3); }
+  button.btn.active { background: var(--after-bg); border-color: rgba(16, 185, 129, .55); color: #6ee7b7; }
+  button.btn.accent { background: var(--loopmap-bg); border-color: rgba(225, 29, 72, .55); color: #fda4af; }
+
+  /* Main Layout */
+  .shell { flex: 1 1 auto; display: flex; min-height: 0; overflow: hidden; }
+
+  /* Left Sidebar: 7 Evaluated Assets */
+  aside.sidebar {
+    flex: 0 0 282px; display: flex; flex-direction: column; min-height: 0;
+    background: var(--panel); border-right: 1px solid var(--border); overflow-y: auto;
+    padding: 12px 10px 18px;
+  }
+  .rail-section {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--dim); padding: 10px 8px 6px; display: flex; justify-content: space-between;
+  }
+  .rail-section:first-child { padding-top: 2px; }
+  .scene-card {
+    width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+    color: var(--ink); border-radius: 9px; padding: 9px 10px; margin-bottom: 4px;
+    cursor: pointer; transition: all .14s ease; display: flex; flex-direction: column; gap: 4px;
+    font: inherit;
+  }
+  .scene-card:hover { background: var(--panel-2); border-color: var(--border); }
+  .scene-card.active {
+    background: linear-gradient(180deg, rgba(16, 185, 129, .11), rgba(14, 165, 233, .06));
+    border-color: rgba(16, 185, 129, .52);
+    box-shadow: inset 3px 0 0 var(--after);
+  }
+  .sc-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .sc-title { font-weight: 600; font-size: 12.5px; color: var(--ink); }
+  .sc-badge {
+    font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 999px;
+    font-weight: 600; flex: 0 0 auto;
+  }
+  .sc-badge.win { background: var(--after-bg); color: #6ee7b7; }
+  .sc-badge.reg { background: rgba(56, 189, 248, .14); color: #7dd3fc; }
+  .sc-rig { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-kpis {
+    display: flex; gap: 8px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; color: var(--muted);
+  }
+  .sc-kpis strong { color: var(--ink); font-weight: 600; }
+  .sc-kpis .delta-good { color: #34d399; }
+
+  /* Center Workspace */
+  main.workspace {
+    flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    background: var(--bg);
+  }
+
+  /* Mode Bar */
+  .modebar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; padding: 9px 16px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .tab {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    padding: 6px 12px; border-radius: 7px; font: inherit; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: all .14s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab:hover { color: var(--ink); background: var(--panel-2); }
+  .tab.active {
+    color: var(--ink); background: var(--panel-3); border-color: var(--border-strong);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+  }
+  .tab .tag {
+    font-size: 10px; font-family: var(--mono); padding: 1px 5px; border-radius: 4px;
+    background: var(--loopmap-bg); color: #fda4af;
+  }
+  .scene-meta-inline {
+    display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* Viewport Container */
+  .stage-wrap {
+    flex: 1 1 auto; position: relative; min-height: 0; display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .view-pane {
+    position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0;
+    visibility: hidden; pointer-events: none; opacity: 0;
+  }
+  .view-pane.active {
+    visibility: visible; pointer-events: auto; opacity: 1; z-index: 2;
+  }
+
+  /* Pane 1: LoopMap 3D Viewer */
+  .loopmap-toolbar {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; padding: 8px 14px;
+    background: #0d121a; border-bottom: 1px solid var(--border);
+  }
+  .pass-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pass-pill {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    padding: 4px 10px; border-radius: 6px; font: inherit; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: all .12s;
+  }
+  .pass-pill:hover { color: var(--ink); border-color: var(--border-strong); }
+  .pass-pill.after.active { background: var(--after-bg); border-color: var(--after); color: #6ee7b7; }
+  .pass-pill.before.active { background: var(--before-bg); border-color: var(--before); color: #fcd34d; }
+  .pass-divider { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+  .loopmap-frame-box { flex: 1 1 auto; position: relative; min-height: 0; background: #0c1017; }
+  iframe#loopmapFrame { width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Pane 2: Multi-Cam Native CUDA */
+  .multicam-pane { padding: 12px 16px; gap: 10px; overflow-y: auto; }
+  .sub-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .chan-group { display: flex; gap: 5px; flex-wrap: wrap; }
+  .mc-stage {
+    flex: 1 1 auto; min-height: 280px; background: #05070a; border: 1px solid var(--border);
+    border-radius: var(--radius); display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .mc-stage img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .mc-caption {
+    position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 6px;
+    background: rgba(9, 12, 17, .82); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 11px; color: var(--ink);
+  }
+  .mc-strip {
+    flex: 0 0 auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;
+  }
+  .mc-thumb {
+    border: 2px solid var(--border); border-radius: 8px; overflow: hidden; background: #05070a;
+    cursor: pointer; padding: 0; position: relative; transition: border-color .14s, transform .14s;
+  }
+  .mc-thumb:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .mc-thumb.active { border-color: var(--after); }
+  .mc-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .mc-thumb span {
+    position: absolute; left: 5px; bottom: 5px; padding: 1px 6px; border-radius: 4px;
+    background: rgba(9, 12, 17, .84); font-family: var(--mono); font-size: 10px; color: var(--ink);
+  }
+  .mc-thumb .held-tag {
+    left: auto; right: 5px; background: rgba(225, 29, 72, .9); color: #fff;
+  }
+
+  /* Pane 3: Before vs After Wipe Comparator */
+  .wipe-pane { padding: 12px 16px; gap: 10px; overflow-y: auto; }
+  .wipe-stage {
+    flex: 1 1 auto; min-height: 300px; display: flex; align-items: center; justify-content: center;
+    background: #05070a; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px; overflow: hidden;
+  }
+  .wipe-box {
+    position: relative; max-width: 100%; max-height: 100%; user-select: none;
+    cursor: ew-resize; line-height: 0; border-radius: 6px; overflow: hidden;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, .45);
+  }
+  .wipe-box img.base-img { display: block; max-width: 100%; max-height: calc(100vh - 305px); width: auto; height: auto; }
+  .wipe-overlay {
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  .wipe-overlay img {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: fill;
+  }
+  .wipe-handle {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, .85); pointer-events: none;
+  }
+  .wipe-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 34px; height: 34px; border-radius: 999px; background: rgba(15, 20, 29, .92);
+    border: 2px solid #fff; color: #fff; display: grid; place-items: center;
+    font-size: 13px; font-weight: 700; box-shadow: 0 4px 16px rgba(0, 0, 0, .55);
+  }
+  .wipe-label {
+    position: absolute; top: 12px; padding: 4px 10px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: .02em; pointer-events: none;
+    background: rgba(9, 12, 17, .85); border: 1px solid var(--border);
+  }
+  .wipe-label.left { left: 12px; color: #fcd34d; border-color: rgba(245, 158, 11, .45); }
+  .wipe-label.right { right: 12px; color: #6ee7b7; border-color: rgba(16, 185, 129, .45); }
+
+  /* Pane 4: Videos */
+  .video-pane { padding: 14px 16px; gap: 12px; overflow-y: auto; }
+  .video-shell {
+    flex: 1 1 auto; min-height: 280px; background: #05070a; border: 1px solid var(--border);
+    border-radius: var(--radius); display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: 8px;
+  }
+  .video-shell video { max-width: 100%; max-height: calc(100vh - 300px); border-radius: 6px; background: #000; }
+
+  /* Pane 5: Executive Summary & Handoff */
+  .summary-pane { padding: 20px 26px 36px; overflow-y: auto; gap: 18px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .sum-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .sum-card h3 { margin: 0 0 8px; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 7px; }
+  .sum-card p, .sum-card li { margin: 4px 0; color: var(--muted); font-size: 12.2px; }
+  .sum-card ul { margin: 6px 0 0; padding-left: 17px; }
+  .sum-card.good { border-top: 2px solid var(--after); }
+  .sum-card.warn { border-top: 2px solid var(--before); }
+  .sum-card.info { border-top: 2px solid var(--blue); }
+  .bench-wrap {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .bench-head {
+    padding: 11px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .bench-head h3 { margin: 0; font-size: 13px; }
+  table.bench { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  table.bench th, table.bench td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+  table.bench th { color: var(--muted); font-weight: 600; background: var(--panel-2); }
+  table.bench th:first-child, table.bench td:first-child { text-align: left; }
+  table.bench tbody tr { cursor: pointer; transition: background .12s; }
+  table.bench tbody tr:hover { background: var(--panel-2); }
+  table.bench .good { color: #34d399; font-weight: 600; }
+  table.bench .mono { font-family: var(--mono); }
+  pre.cmd-block {
+    margin: 6px 0 0; padding: 10px 12px; border-radius: 7px; background: #070a0f;
+    border: 1px solid var(--border); font-family: var(--mono); font-size: 11.5px;
+    color: #cbd5e1; overflow-x: auto; line-height: 1.55;
+  }
+
+  /* Bottom Scene Inspector Strip (Compact 2-row footer so 3D viewport gets maximum height) */
+  footer.inspector {
+    flex: 0 0 auto; background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 16px 9px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .insp-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .kpi-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .kpi {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 10px; min-width: 112px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .kpi-label { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; line-height: 1.2; }
+  .kpi-val { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .kpi-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); line-height: 1.2; }
+  .kpi-sub.good { color: #34d399; }
+  .diag-note {
+    font-size: 11.8px; color: #cbd5e1; line-height: 1.42;
+    border-top: 1px solid rgba(35, 45, 63, .75); padding-top: 5px;
+  }
+  .cli-box {
+    display: flex; align-items: center; gap: 6px; margin-left: auto; max-width: 420px;
+  }
+  .cli-code {
+    font-family: var(--mono); font-size: 10.5px; color: #93c5fd;
+    background: #070a0f; border: 1px solid var(--border); border-radius: 6px;
+    padding: 4px 8px; max-width: 310px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+
+  @media (max-width: 1120px) {
+    aside.sidebar { flex: 0 0 236px; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .cli-box { margin-left: 0; max-width: 100%; }
+  }
+</style>
+<script src="assets/manifest.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">4D</div>
+    <div>
+      <div class="brand-title" id="topTitle">FTGS-4D · DMap 动静分离交接可视化台</div>
+      <div class="brand-sub" id="topSub">全 6 类数据集 7 组资产 · 任意视角交互 · 优化前后对照 · 可直接本地双击打开</div>
+    </div>
+  </div>
+  <span class="pill pill-loopmap" id="rendererBadge">LoopMap Viewer (weights/facebook_loopmap.zip)</span>
+  <span class="pill pill-branch" id="branchBadge">branch: main / geometry</span>
+  <div class="top-actions">
+    <button class="btn accent" id="btnSummaryQuick" type="button">DMap 效果总结</button>
+    <button class="btn" id="btnLang" type="button">EN / 中文</button>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <main class="workspace">
+    <div class="modebar">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mode="3d" type="button">
+          <span data-i18n="tab3d">3D 自由视角</span>
+          <span class="tag">LoopMap GLB</span>
+        </button>
+        <button class="tab" data-mode="multicam" type="button" data-i18n="tabMulti">多视角原生 CUDA (6 机位)</button>
+        <button class="tab" data-mode="wipe" type="button" data-i18n="tabWipe">前后滑块对比</button>
+        <button class="tab" data-mode="video" type="button" data-i18n="tabVideo">动静分离视频</button>
+        <button class="tab" data-mode="summary" type="button" data-i18n="tabSummary">DMap 效果总结与交接</button>
+      </div>
+      <div class="scene-meta-inline" id="sceneMetaInline"></div>
+    </div>
+
+    <div class="stage-wrap">
+      <!-- 1. LoopMap 3D Viewer -->
+      <section class="view-pane active" id="pane-3d">
+        <div class="loopmap-toolbar">
+          <div class="pass-pills" id="passPills"></div>
+          <span style="font-size:11px;color:var(--muted)" id="loopmapQuickTip">切换图层保持视角不动 · 下方 LoopMap 面板可调点径/相机框/导出 .glb</span>
+        </div>
+        <div class="loopmap-frame-box">
+          <iframe id="loopmapFrame" src="viewer.html" title="LoopMap Three.js r170 3D GLB Viewer"></iframe>
+        </div>
+      </section>
+
+      <!-- 2. Multi-Cam Native CUDA -->
+      <section class="view-pane multicam-pane" id="pane-multicam">
+        <div class="sub-toolbar">
+          <div class="chan-group" id="mcChannels"></div>
+          <span style="font-size:11.5px;color:var(--muted)" id="mcHint">原生 CUDA 2DGS 光栅化 · 点击下方任意标定机位切换视角</span>
+        </div>
+        <div class="mc-stage">
+          <span class="mc-caption" id="mcCaption">—</span>
+          <img id="mcMainImg" alt="Native CUDA multi-camera render" />
+        </div>
+        <div class="mc-strip" id="mcStrip"></div>
+      </section>
+
+      <!-- 3. Before vs After Wipe Comparator -->
+      <section class="view-pane wipe-pane" id="pane-wipe">
+        <div class="sub-toolbar">
+          <div class="chan-group" id="wipeChannels"></div>
+          <div class="chan-group">
+            <button class="btn" id="wipeLeftToggle" type="button">左侧: 优化前 (Baseline)</button>
+            <span style="font-size:11.5px;color:var(--muted);align-self:center" id="wipeHint">左右拖动分割线对比像素级变化</span>
+          </div>
+        </div>
+        <div class="wipe-stage">
+          <div class="wipe-box" id="wipeBox">
+            <img class="base-img" id="wipeRightImg" alt="After DMap" draggable="false" />
+            <div class="wipe-overlay" id="wipeOverlay">
+              <img id="wipeLeftImg" alt="Before Baseline" draggable="false" />
+            </div>
+            <div class="wipe-handle" id="wipeHandle"><div class="wipe-knob">↔</div></div>
+            <span class="wipe-label left" id="wipeLeftLabel">Before · Baseline</span>
+            <span class="wipe-label right" id="wipeRightLabel">After · DMap</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. H.264 Separation Video -->
+      <section class="view-pane video-pane" id="pane-video">
+        <div class="sub-toolbar">
+          <div class="chan-group" id="videoSwitcher"></div>
+          <span style="font-size:11.5px;color:var(--muted)" id="videoNote">H.264 实拍 / 完整渲染 / 仅静态 / 仅动态 / 深度法线多联视频</span>
+        </div>
+        <div class="video-shell">
+          <video id="videoPlayer" controls playsinline loop preload="metadata"></video>
+        </div>
+      </section>
+
+      <!-- 5. Executive Summary & Handoff -->
+      <section class="view-pane summary-pane" id="pane-summary"></section>
+    </div>
+
+    <footer class="inspector" id="inspector">
+      <div class="insp-top">
+        <div class="kpi-row" id="kpiRow"></div>
+        <div class="cli-box">
+          <div class="cli-code" id="cliCode"></div>
+          <button class="btn" id="btnCopyCli" type="button" style="padding:4px 9px;font-size:11px">复制复现命令</button>
+        </div>
+      </div>
+      <div class="diag-note" id="diagNote"></div>
+    </footer>
+  </main>
+</div>
+
+<script>
+(() => {
+  const DATA = window.__FTGS_HANDOFF__;
+  if (!DATA || !Array.isArray(DATA.scenes) || !DATA.scenes.length) {
+    document.body.innerHTML = "<div style='padding:40px;color:#fff'>Missing assets/manifest.js</div>";
+    return;
+  }
+
+  let lang = "zh";
+  let currentSceneIdx = 0;
+  let currentMode = "3d";
+  let currentPassIdx = 0;
+  let mcCamIdx = 0;
+  let mcChan = "full";
+  let wipeChan = "full";
+  let wipeLeftSource = "before"; // "before" | "gt"
+  let wipePct = 50;
+  let videoKind = "sep"; // "sep" | "cmp"
+  let viewerReady = false;
+  let pendingBundle = null;
+  const loadedGlbScripts = new Set();
+
+  const $ = (id) => document.getElementById(id);
+  const loopmapFrame = $("loopmapFrame");
+
+  const I18N = {
+    zh: {
+      topTitle: "FTGS-4D · DMap 动静分离交接可视化台",
+      topSub: "全 6 类数据集 7 组资产 · LoopMap 3D 自由视角 · 原生 CUDA 多视角与视频对照",
+      btnSummaryQuick: "DMap 效果总结",
+      tab3d: "3D 自由视角",
+      tabMulti: "多视角原生 CUDA (6 机位)",
+      tabWipe: "前后滑块对比",
+      tabVideo: "动静分离视频",
+      tabSummary: "DMap 效果总结与交接",
+      btnCam0: "测试机位视角 (cam0)",
+      btnNextCam: "切换下一机位",
+      btnOverview: "全局俯瞰",
+      secHybrid: "动静分离场景 (DMap 优化前后对照)",
+      secBlack: "黑背景纯动态基线 (回归验收)",
+      mcHint: "原生 CUDA 2DGS 光栅化 · 点击下方任意标定机位切换视角",
+      wipeHint: "左右拖动分割线实时对比（支持键盘 ← / → 微调）",
+      loopmapTip: "4D 动态实时渲染播放中 · 切换上方图层不断播不丢视角 · 空格键暂停/播放",
+      copyCli: "复制复现命令",
+      copied: "已复制 ✓",
+      chLabels: { full: "完整渲染 Full", static: "仅静态背景 Static", dynamic: "仅动态前景 Dynamic", normal: "表面法线 Normals", depth: "深度图 Depth" },
+    },
+    en: {
+      topTitle: "FTGS-4D · DMap Static/Dynamic Handoff Workbench",
+      topSub: "7 Evaluated Assets across 6 Dataset Families · LoopMap 3D Viewer · Native CUDA Multi-View & Videos",
+      btnSummaryQuick: "DMap Summary",
+      tab3d: "3D Free Orbit",
+      tabMulti: "Multi-Cam Native CUDA (6 Views)",
+      tabWipe: "Before / After Wipe",
+      tabVideo: "Separation Videos",
+      tabSummary: "DMap Summary & Handoff",
+      btnCam0: "Held-Out Cam (cam0)",
+      btnNextCam: "Next Rig Camera",
+      btnOverview: "3/4 Overview",
+      secHybrid: "Static/Dynamic Hybrid Scenes (DMap Before vs After)",
+      secBlack: "Black-Backdrop Dynamic Regression Checks",
+      mcHint: "Native CUDA 2DGS rasterization · Click any calibrated camera below to switch viewpoint",
+      wipeHint: "Drag divider horizontally to compare pixel-level differences",
+      loopmapTip: "Live 4D temporal playback · Switch layers without pausing or losing camera · Space play/pause",
+      copyCli: "Copy CLI Command",
+      copied: "Copied ✓",
+      chLabels: { full: "Full Render", static: "Static Only", dynamic: "Dynamic Only", normal: "Surface Normals", depth: "Depth Map" },
+    },
+  };
+
+  function t(key) { return I18N[lang][key] || key; }
+  function sceneTitle(s) { return lang === "zh" ? s.title_zh : s.title_en; }
+  function sceneSummary(s) { return lang === "zh" ? s.summary_zh : s.summary_en; }
+  function fmt(v, digits = 2, suffix = "") {
+    return (v === null || v === undefined || Number.isNaN(v)) ? "—" : Number(v).toFixed(digits) + suffix;
+  }
+
+  function applyStaticI18n() {
+    $("topTitle").textContent = t("topTitle");
+    $("topSub").textContent = t("topSub");
+    $("btnSummaryQuick").textContent = t("btnSummaryQuick");
+    $("branchBadge").textContent = `branch: ${DATA.branch} · ${DATA.generated_at}`;
+    $("mcHint").textContent = t("mcHint");
+    $("wipeHint").textContent = t("wipeHint");
+    $("loopmapQuickTip").textContent = t("loopmapTip");
+    $("btnCopyCli").textContent = t("copyCli");
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      const k = el.getAttribute("data-i18n");
+      if (I18N[lang][k]) el.textContent = I18N[lang][k];
+    });
+    postToViewer({ type: "setLang", lang });
+  }
+
+  function postToViewer(msg) {
+    try {
+      if (loopmapFrame.contentWindow) loopmapFrame.contentWindow.postMessage(msg, "*");
+    } catch {}
+  }
+
+  window.addEventListener("message", (event) => {
+    const msg = event.data;
+    if (!msg || typeof msg !== "object") return;
+    if (msg.type === "loopmapViewerReady") {
+      viewerReady = true;
+      if (pendingBundle) {
+        postToViewer({ type: "loadScene", bundle: pendingBundle.bundle, initialPass: pendingBundle.initialPass, lang });
+        pendingBundle = null;
+      }
+    } else if (msg.type === "loopmapPassChanged") {
+      const s = DATA.scenes[currentSceneIdx];
+      if (s && msg.sceneId === s.id) {
+        currentPassIdx = msg.index;
+        highlightPassPills();
+      }
+    }
+  });
+
+  function loadSceneGlbScript(scene) {
+    return new Promise((resolve, reject) => {
+      const cache = window.__LOOPMAP_GLBS__ || {};
+      if (cache[scene.id]) return resolve(cache[scene.id]);
+      if (loadedGlbScripts.has(scene.id)) {
+        const check = setInterval(() => {
+          if (window.__LOOPMAP_GLBS__ && window.__LOOPMAP_GLBS__[scene.id]) {
+            clearInterval(check);
+            resolve(window.__LOOPMAP_GLBS__[scene.id]);
+          }
+        }, 30);
+        return;
+      }
+      loadedGlbScripts.add(scene.id);
+      const sc = document.createElement("script");
+      sc.src = scene.glb.script;
+      sc.onload = () => {
+        const b = window.__LOOPMAP_GLBS__ && window.__LOOPMAP_GLBS__[scene.id];
+        if (b) resolve(b);
+        else reject(new Error("GLB script did not register bundle for " + scene.id));
+      };
+      sc.onerror = () => reject(new Error("Failed to load " + scene.glb.script));
+      document.head.appendChild(sc);
+    });
+  }
+
+  function renderSidebar() {
+    const sb = $("sidebar");
+    const hybrid = DATA.scenes.map((s, idx) => ({ s, idx })).filter((x) => x.s.hybrid);
+    const black = DATA.scenes.map((s, idx) => ({ s, idx })).filter((x) => !x.s.hybrid);
+
+    const mkCard = ({ s, idx }) => {
+      const ma = s.metrics_after || {};
+      const mb = s.metrics_before || null;
+      let badgeHtml = "";
+      let kpiHtml = "";
+      if (s.hybrid && mb) {
+        const leakDrop = (mb.dyn_leak != null && ma.dyn_leak != null)
+          ? `Leak ${mb.dyn_leak.toFixed(1)}%→${ma.dyn_leak.toFixed(2)}%`
+          : "";
+        badgeHtml = `<span class="sc-badge win">${leakDrop || (fmt(ma.native_psnr, 2) + " dB")}</span>`;
+        const psnrDelta = (ma.native_psnr != null && mb.native_psnr != null) ? (ma.native_psnr - mb.native_psnr) : null;
+        const stDelta = (ma.static_bg != null && mb.static_bg != null) ? (ma.static_bg - mb.static_bg) : null;
+        kpiHtml = `
+          <span>PSNR <strong>${fmt(ma.native_psnr, 2)}</strong>${psnrDelta !== null ? ` <span class="${psnrDelta >= 0 ? "delta-good" : ""}">(${psnrDelta >= 0 ? "+" : ""}${psnrDelta.toFixed(2)})</span>` : ""}</span>
+          ${stDelta !== null ? `<span>BG <span class="${stDelta >= 0 ? "delta-good" : ""}">${stDelta >= 0 ? "+" : ""}${stDelta.toFixed(2)}</span></span>` : ""}
+        `;
+      } else {
+        badgeHtml = `<span class="sc-badge reg">${fmt(ma.native_psnr, 2)} dB</span>`;
+        kpiHtml = `<span>${ma.res || ""} · ${lang === "zh" ? "纯动态回归通过" : "Regression OK"}</span>`;
+      }
+      return `
+        <button class="scene-card ${idx === currentSceneIdx ? "active" : ""}" data-scene-idx="${idx}" type="button">
+          <div class="sc-head">
+            <span class="sc-title">${sceneTitle(s)}</span>
+            ${badgeHtml}
+          </div>
+          <div class="sc-rig">${s.rig}</div>
+          <div class="sc-kpis">${kpiHtml}</div>
+        </button>
+      `;
+    };
+
+    sb.innerHTML = `
+      <div class="rail-section"><span>${t("secHybrid")}</span><span>${hybrid.length}</span></div>
+      ${hybrid.map(mkCard).join("")}
+      <div class="rail-section"><span>${t("secBlack")}</span><span>${black.length}</span></div>
+      ${black.map(mkCard).join("")}
+    `;
+    sb.querySelectorAll(".scene-card").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-scene-idx"), 10);
+        if (currentMode === "summary") setMode("3d");
+        selectScene(idx);
+      });
+    });
+  }
+
+  function renderPassPills(scene) {
+    const box = $("passPills");
+    const passes = (scene.glb && scene.glb.passes) || [];
+    let html = "";
+    passes.forEach((p, idx) => {
+      const isBefore = p.key.startsWith("before_");
+      if (idx > 0 && isBefore && !passes[idx - 1].key.startsWith("before_")) {
+        html += `<span class="pass-divider"></span>`;
+      }
+      const lbl = lang === "zh" ? p.label_zh : p.label;
+      html += `<button class="pass-pill ${isBefore ? "before" : "after"} ${idx === currentPassIdx ? "active" : ""}" data-pass-idx="${idx}" type="button">${lbl}</button>`;
+    });
+    box.innerHTML = html;
+    box.querySelectorAll(".pass-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.getAttribute("data-pass-idx"), 10);
+        currentPassIdx = idx;
+        highlightPassPills();
+        postToViewer({ type: "setPass", index: idx });
+      });
+    });
+  }
+
+  function highlightPassPills() {
+    $("passPills").querySelectorAll(".pass-pill").forEach((btn) => {
+      btn.classList.toggle("active", parseInt(btn.getAttribute("data-pass-idx"), 10) === currentPassIdx);
+    });
+  }
+
+  function renderMultiCam(scene) {
+    const cams = (scene.views && scene.views.multicam) || [];
+    if (!cams.length) return;
+    if (mcCamIdx >= cams.length) mcCamIdx = 0;
+    const availChans = scene.hybrid ? ["full", "static", "dynamic", "normal", "depth"] : ["full", "normal", "depth"];
+    if (!availChans.includes(mcChan)) mcChan = "full";
+
+    const chBox = $("mcChannels");
+    chBox.innerHTML = availChans.map((c) => `
+      <button class="btn ${c === mcChan ? "active" : ""}" data-mc-chan="${c}" type="button">${I18N[lang].chLabels[c]}</button>
+    `).join("");
+    chBox.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => { mcChan = b.getAttribute("data-mc-chan"); renderMultiCam(scene); });
+    });
+
+    const cam = cams[mcCamIdx];
+    $("mcMainImg").src = cam[mcChan] || cam.full;
+    $("mcCaption").textContent = `${cam.camera_id}${cam.is_heldout ? " ★ HELD-OUT" : ""} · ${I18N[lang].chLabels[mcChan]}`;
+
+    const strip = $("mcStrip");
+    strip.innerHTML = cams.map((c, idx) => `
+      <button class="mc-thumb ${idx === mcCamIdx ? "active" : ""}" data-mc-idx="${idx}" type="button">
+        <img src="${c[mcChan] || c.full}" alt="${c.camera_id}" loading="lazy" />
+        <span>${c.camera_id}</span>
+        ${c.is_heldout ? `<span class="held-tag">TEST</span>` : ""}
+      </button>
+    `).join("");
+    strip.querySelectorAll(".mc-thumb").forEach((b) => {
+      b.addEventListener("click", () => { mcCamIdx = parseInt(b.getAttribute("data-mc-idx"), 10); renderMultiCam(scene); });
+    });
+  }
+
+  function renderWipe(scene) {
+    const w = (scene.views && scene.views.wipe) || {};
+    const hasBefore = Boolean(w.before);
+    const availChans = scene.hybrid ? ["full", "static", "dynamic", "depth", "normal"] : ["full", "depth", "normal"];
+    if (!availChans.includes(wipeChan)) wipeChan = "full";
+    if (!hasBefore) wipeLeftSource = "gt";
+
+    const chBox = $("wipeChannels");
+    chBox.innerHTML = availChans.map((c) => `
+      <button class="btn ${c === wipeChan ? "active" : ""}" data-w-chan="${c}" type="button">${I18N[lang].chLabels[c]}</button>
+    `).join("");
+    chBox.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => { wipeChan = b.getAttribute("data-w-chan"); renderWipe(scene); });
+    });
+
+    const leftBtn = $("wipeLeftToggle");
+    if (hasBefore) {
+      leftBtn.disabled = false;
+      leftBtn.textContent = wipeLeftSource === "before"
+        ? (lang === "zh" ? "左侧: 优化前 (点击切 GT)" : "Left: Before (Switch to GT)")
+        : (lang === "zh" ? "左侧: 实拍 GT (点击切优化前)" : "Left: Ground Truth (Switch to Before)");
+    } else {
+      leftBtn.disabled = true;
+      leftBtn.textContent = lang === "zh" ? "左侧: 实拍 GT (纯动态回归)" : "Left: Ground Truth (Regression)";
+    }
+
+    const rightSrc = (w.after && w.after[wipeChan]) || (w.after && w.after.full) || "";
+    const leftSrc = (wipeLeftSource === "before" && hasBefore && w.before[wipeChan])
+      ? w.before[wipeChan]
+      : (w.gt || rightSrc);
+
+    $("wipeRightImg").src = rightSrc;
+    $("wipeLeftImg").src = leftSrc;
+    $("wipeLeftLabel").textContent = (wipeLeftSource === "before" && hasBefore)
+      ? (lang === "zh" ? `优化前 Baseline · ${I18N[lang].chLabels[wipeChan]}` : `Before Baseline · ${I18N[lang].chLabels[wipeChan]}`)
+      : (lang === "zh" ? "实拍 Ground Truth" : "Ground Truth");
+    $("wipeRightLabel").textContent = (lang === "zh" ? `优化后 DMap · ${I18N[lang].chLabels[wipeChan]}` : `After DMap · ${I18N[lang].chLabels[wipeChan]}`);
+    applyWipePosition();
+  }
+
+  function applyWipePosition() {
+    $("wipeOverlay").style.clipPath = `inset(0 ${100 - wipePct}% 0 0)`;
+    $("wipeHandle").style.left = wipePct + "%";
+  }
+
+  function renderVideo(scene) {
+    const sw = $("videoSwitcher");
+    const hasCmp = Boolean(scene.video_cmp);
+    if (!hasCmp) videoKind = "sep";
+    let html = `<button class="btn ${videoKind === "sep" ? "active" : ""}" data-vk="sep" type="button">${lang === "zh" ? "动静分离多联展示视频" : "Static/Dynamic Showcase Video"}</button>`;
+    if (hasCmp) {
+      html += `<button class="btn ${videoKind === "cmp" ? "active" : ""}" data-vk="cmp" type="button">${lang === "zh" ? "Before vs After 对比视频" : "Before vs After Comparison Video"}</button>`;
+    }
+    sw.innerHTML = html;
+    sw.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => { videoKind = b.getAttribute("data-vk"); renderVideo(scene); });
+    });
+
+    const src = (videoKind === "cmp" && scene.video_cmp) ? scene.video_cmp : scene.video_sep;
+    const player = $("videoPlayer");
+    if (player.getAttribute("data-src") !== src) {
+      player.setAttribute("data-src", src || "");
+      player.src = src || "";
+      player.load();
+    }
+  }
+
+  function renderInspector(scene) {
+    const ma = scene.metrics_after || {};
+    const mb = scene.metrics_before || null;
+    const cards = [];
+    const deltaStr = (a, b, digits = 2, unit = "", invertGood = false) => {
+      if (a == null || b == null) return { txt: "", good: false };
+      const d = a - b;
+      const sign = d >= 0 ? "+" : "";
+      const good = invertGood ? d <= 0 : d >= 0;
+      return { txt: `${b.toFixed(digits)} → ${a.toFixed(digits)} (${sign}${d.toFixed(digits)}${unit})`, good };
+    };
+
+    const pDelta = deltaStr(ma.native_psnr, mb && mb.native_psnr, 2, " dB", false);
+    cards.push({
+      label: lang === "zh" ? `原生 PSNR (${ma.res || ""})` : `Native PSNR (${ma.res || ""})`,
+      val: fmt(ma.native_psnr, 2, " dB"),
+      sub: pDelta.txt || (lang === "zh" ? "全序列留出机位实测" : "Held-out native eval"),
+      good: pDelta.good,
+    });
+
+    if (scene.hybrid) {
+      const lDelta = deltaStr(ma.dyn_leak, mb && mb.dyn_leak, 2, "%", true);
+      cards.push({
+        label: lang === "zh" ? "动态背景泄漏 ↓" : "Dynamic BG Leak ↓",
+        val: fmt(ma.dyn_leak, 2, "%"),
+        sub: lDelta.txt,
+        good: lDelta.good,
+      });
+      const sDelta = deltaStr(ma.static_bg, mb && mb.static_bg, 2, " dB", false);
+      cards.push({
+        label: lang === "zh" ? "静态背景 PSNR ↑" : "Static BG PSNR ↑",
+        val: fmt(ma.static_bg, 2, " dB"),
+        sub: sDelta.txt,
+        good: sDelta.good,
+      });
+      if (ma.fg_640 != null) {
+        const fDelta = deltaStr(ma.fg_640, mb && mb.fg_640, 2, " dB", false);
+        cards.push({
+          label: lang === "zh" ? "前景人物 PSNR ↑" : "Foreground PSNR ↑",
+          val: fmt(ma.fg_640, 2, " dB"),
+          sub: fDelta.txt,
+          good: fDelta.good,
+        });
+      }
+    } else {
+      cards.push({
+        label: lang === "zh" ? "动态面元数量" : "Dynamic Surfels",
+        val: ma.dynamic_count ? ma.dynamic_count.toLocaleString() : "—",
+        sub: lang === "zh" ? "黑背景纯动态模式" : "Black-backdrop pure dynamic",
+        good: true,
+      });
+    }
+
+    $("kpiRow").innerHTML = cards.map((c) => `
+      <div class="kpi">
+        <div class="kpi-label">${c.label}</div>
+        <div class="kpi-val">${c.val}</div>
+        <div class="kpi-sub ${c.good ? "good" : ""}">${c.sub || "&nbsp;"}</div>
+      </div>
+    `).join("");
+
+    $("diagNote").textContent = sceneSummary(scene);
+    $("cliCode").textContent = scene.cli || "";
+    $("cliCode").title = scene.cli || "";
+    const tl = scene.glb && scene.glb.timeline;
+    const tlTxt = tl ? ` · 4D ${tl.t_start.toFixed(2)}–${tl.t_end.toFixed(2)}s${tl.is_full_clip ? " (full)" : " (loop)"}` : "";
+    $("sceneMetaInline").textContent = `${scene.dataset} · test=${scene.test_cam_id} · ${scene.glb.camera_count}/${scene.glb.total_rig_cams} frustums${tlTxt}`;
+  }
+
+  function renderSummaryPane() {
+    const pane = $("pane-summary");
+    const zh = lang === "zh";
+    const rows = DATA.scenes.map((s, idx) => {
+      const ma = s.metrics_after || {};
+      const mb = s.metrics_before || null;
+      const psnrCell = mb
+        ? `${fmt(mb.native_psnr, 2)} → <strong>${fmt(ma.native_psnr, 2)}</strong>`
+        : `<strong>${fmt(ma.native_psnr, 2)}</strong>`;
+      const bgCell = s.hybrid && mb
+        ? `${fmt(mb.static_bg, 2)} → <strong>${fmt(ma.static_bg, 2)}</strong>`
+        : "—";
+      const leakCell = s.hybrid && mb
+        ? `${fmt(mb.dyn_leak, 2, "%")} → <span class="good">${fmt(ma.dyn_leak, 2, "%")}</span>`
+        : (zh ? "纯动态回归" : "Pure dynamic");
+      return `
+        <tr data-jump-scene="${idx}">
+          <td><strong>${sceneTitle(s)}</strong><div style="font-size:11px;color:var(--muted)">${s.rig}</div></td>
+          <td class="mono">${ma.res || "—"}</td>
+          <td class="mono">${psnrCell}</td>
+          <td class="mono">${bgCell}</td>
+          <td class="mono">${leakCell}</td>
+          <td><button class="btn" style="padding:3px 8px;font-size:11px" type="button">${zh ? "进入 3D 检视 →" : "Open 3D →"}</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    pane.innerHTML = `
+      <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <h2 style="margin:0;font-size:18px;letter-spacing:-.02em">${zh ? "DMap 静态几何先验与动静分离 · 总体效果总结" : "DMap Static Prior & Separation · Executive Summary"}</h2>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:12.5px">
+            ${zh
+              ? "分支 main / geometry（Release 构建 + ctest + 全套单元测试 + InstantGS Stage 1 加速校验全通过）· 本网页采用组内统一的 weights/facebook_loopmap.zip Three.js r170 GLB 渲染器，支持 4D 实时播放与离线双击打开。"
+              : "Branch main / geometry (Release build + ctest + full unit tests + InstantGS Stage 1 GPU parity verified). Built on the team's shared LoopMap Three.js r170 GLB viewer from weights/facebook_loopmap.zip with live 4D temporal playback, 100% offline file:// ready."}
+          </p>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="sum-card good">
+          <h3>✅ ${zh ? "核心提升（已验证生效）" : "Core Improvements (Verified)"}</h3>
+          <ul>
+            <li>${zh ? "<strong>反光/弱纹理平面彻底拉平</strong>：KOKONI 4K 镜面木地板深度塌陷、波浪法线与白地毯鞋坑修复，4K 全 600 帧 PSNR +0.22 dB，动态泄漏降 8 倍（中帧降 23 倍至 0.14%）。" : "<strong>Specular / low-texture planes flattened</strong>: KOKONI 4K glossy floor collapse & rug pit fixed (+0.22 dB 4K PSNR, 8x–23x lower dynamic BG leak)."}</li>
+            <li>${zh ? "<strong>无掩码长序列干净分离</strong>：ENeRF 1050 帧室外墙面雪花噪点消除，动态背景泄漏由 9.56% 降至 1.13%（降 8.5 倍），前景 PSNR +0.49 dB，右侧墙面恢复清晰。" : "<strong>Clean unmasked long-take separation</strong>: ENeRF 1050f wall snowstorm eliminated (leak 9.56% → 1.13%, 8.5x cleaner), FG PSNR +0.49 dB."}</li>
+            <li>${zh ? "<strong>复杂室内遮挡与星芒清除</strong>：N3DV 逆光窗户光晕与法线显著改善（+0.14 dB / FG +0.56 dB）；Technicolor 静态右侧黑洞补齐（Static BG +1.50 dB）、中央星芒 100% 清除。" : "<strong>Cluttered indoor rescue</strong>: N3DV window halo cleared (+0.14 dB, FG +0.56 dB); Technicolor black wall void filled (+1.50 dB Static BG) & starbursts 100% removed."}</li>
+            <li>${zh ? "<strong>黑背景纯动态零回退</strong>：DyMVHuman (31.56 dB) 与 HiFiHuman 4K (28.92 dB) 回归验收锐利无伪影。" : "<strong>Zero regression on black backdrops</strong>: DyMVHuman (31.56 dB) & HiFiHuman 4K (28.92 dB) remain razor-sharp."}</li>
+          </ul>
+        </div>
+        <div class="sum-card warn">
+          <h3>⚠️ ${zh ? "当前局限与边界情况（交接必看）" : "Known Limitations & Edge Cases"}</h3>
+          <ul>
+            <li>${zh ? "<strong>短片段中几乎静止的遮挡物</strong>：如 N3DV 32 帧（1 秒）中调酒师下半身几乎未移位，所有相机均长期被其遮挡，静态池正后方仍会残留一小块较暗补洞区域；多帧移位稍大的片段则自动消除。" : "<strong>Near-stationary occluders in 1s clips</strong>: In N3DV 32f, the bartender's lower torso barely translates, leaving a small dark patch directly behind him in the static pool."}</li>
+            <li>${zh ? "<strong>极端多物体近景杂乱场景</strong>：Technicolor Birthday 虽已将动态泄漏由 24.1%（v1 32.6%）压低至 9.5%，但细碎桌布/纸杯/气球边缘仍有少量动态余量，后续可结合更细粒度的实例级静态掩码进一步收紧。" : "<strong>Extreme foreground clutter</strong>: Technicolor Birthday drops leak from 24.1% to 9.5% with +1.50 dB Static BG, but fine table/cup clutter still retains minor dynamic residue."}</li>
+            <li>${zh ? "<strong>无掩码完整渲染 PSNR 微幅权衡</strong>：极少数强动态阴影/边缘区域在严格分离后可能出现 0.2~0.5 dB 的全图 PSNR 权衡（同时前景人物 +0.46~0.56 dB、静态背景更干净）。" : "<strong>Mild full-frame PSNR trade-off on unmasked rigs</strong>: Strict separation can trade ~0.2–0.5 dB global PSNR on hard shadow seams while improving foreground (+0.46–0.56 dB) and static BG cleanliness."}</li>
+          </ul>
+        </div>
+        <div class="sum-card info">
+          <h3>🛠️ ${zh ? "同事交接与完整 CUDA 播放命令" : "Handoff & Full Native CUDA Playback"}</h3>
+          <p>${zh ? "本网页的 3D 视图内嵌了组内统一的 <code>LoopMap viewer.html</code>（支持导出任意层的 <code>.glb</code> 供 Blender / LoopMap 复用）。如需实时 60fps 原生 CUDA 光栅化回放完整 <code>.ftgs</code> 资产：" : "This page embeds the team's shared <code>LoopMap viewer.html</code> (with one-click <code>.glb</code> export). For live 60fps native CUDA playback of full <code>.ftgs</code> models:"}</p>
+          <pre class="cmd-block"># 1. 网页远程 CUDA 实时交互回放 (无需 X11)
+./scripts/viewer.sh &lt;run_dir&gt; --web --no-open --port 7860
+
+# 2. 使用 DMap 静态几何先验训练新资产
+./scripts/run.sh kokoni/dancer --whole --dmap-static-prior
+./scripts/run_selected.sh n3dv/coffee_martini --start 0 --end 31 --dmap-static-prior</pre>
+        </div>
+      </div>
+
+      <div class="bench-wrap">
+        <div class="bench-head">
+          <h3>${zh ? "全部 7 组已验收资产量化对照表（点击任意行直达 3D 视图）" : "All 7 Verified Assets Benchmark Table (Click any row to inspect in 3D)"}</h3>
+          <span style="font-size:11.5px;color:var(--muted)">${zh ? "数值均为留出测试机位原生评估结果" : "All numbers measured on held-out test cameras"}</span>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="bench">
+            <thead>
+              <tr>
+                <th>${zh ? "数据集 / 场景" : "Dataset / Scene"}</th>
+                <th>${zh ? "分辨率" : "Resolution"}</th>
+                <th>${zh ? "原生 PSNR (dB)" : "Native PSNR (dB)"}</th>
+                <th>${zh ? "静态背景 PSNR" : "Static BG PSNR"}</th>
+                <th>${zh ? "动态背景泄漏 ↓" : "Dynamic BG Leak ↓"}</th>
+                <th>${zh ? "操作" : "Action"}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    pane.querySelectorAll("tr[data-jump-scene]").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const idx = parseInt(tr.getAttribute("data-jump-scene"), 10);
+        setMode("3d");
+        selectScene(idx);
+      });
+    });
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll(".tab[data-mode]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-mode") === mode);
+    });
+    document.querySelectorAll(".view-pane").forEach((p) => {
+      p.classList.toggle("active", p.id === "pane-" + mode);
+    });
+    $("inspector").style.display = mode === "summary" ? "none" : "flex";
+    const s = DATA.scenes[currentSceneIdx];
+    if (mode === "multicam") renderMultiCam(s);
+    else if (mode === "wipe") renderWipe(s);
+    else if (mode === "video") renderVideo(s);
+    else if (mode === "summary") renderSummaryPane();
+    if (mode !== "video") {
+      try { $("videoPlayer").pause(); } catch {}
+    }
+  }
+
+  async function selectScene(idx) {
+    currentSceneIdx = idx;
+    currentPassIdx = 0;
+    mcCamIdx = 0;
+    videoKind = "sep";
+    const scene = DATA.scenes[idx];
+    wipeLeftSource = scene.views && scene.views.wipe && scene.views.wipe.before ? "before" : "gt";
+
+    renderSidebar();
+    renderPassPills(scene);
+    renderInspector(scene);
+    if (currentMode === "multicam") renderMultiCam(scene);
+    else if (currentMode === "wipe") renderWipe(scene);
+    else if (currentMode === "video") renderVideo(scene);
+
+    try {
+      const bundle = await loadSceneGlbScript(scene);
+      if (DATA.scenes[currentSceneIdx].id !== scene.id) return;
+      if (viewerReady) {
+        postToViewer({ type: "loadScene", bundle, initialPass: 0, lang });
+      } else {
+        pendingBundle = { bundle, initialPass: 0 };
+      }
+    } catch (err) {
+      console.error("Failed loading GLB bundle:", err);
+    }
+  }
+
+  // Event wiring
+  document.querySelectorAll(".tab[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => setMode(btn.getAttribute("data-mode")));
+  });
+  $("btnSummaryQuick").addEventListener("click", () => setMode(currentMode === "summary" ? "3d" : "summary"));
+  $("btnLang").addEventListener("click", () => {
+    lang = lang === "zh" ? "en" : "zh";
+    applyStaticI18n();
+    const s = DATA.scenes[currentSceneIdx];
+    renderSidebar();
+    renderPassPills(s);
+    renderInspector(s);
+    if (currentMode === "multicam") renderMultiCam(s);
+    else if (currentMode === "wipe") renderWipe(s);
+    else if (currentMode === "video") renderVideo(s);
+    else if (currentMode === "summary") renderSummaryPane();
+  });
+
+  $("wipeLeftToggle").addEventListener("click", () => {
+    const s = DATA.scenes[currentSceneIdx];
+    if (!s.views || !s.views.wipe || !s.views.wipe.before) return;
+    wipeLeftSource = wipeLeftSource === "before" ? "gt" : "before";
+    renderWipe(s);
+  });
+
+  // Wipe slider pointer interaction
+  const wipeBox = $("wipeBox");
+  let draggingWipe = false;
+  function updateWipeFromClientX(clientX) {
+    const rect = wipeBox.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    wipePct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    applyWipePosition();
+  }
+  wipeBox.addEventListener("pointerdown", (e) => {
+    draggingWipe = true;
+    wipeBox.setPointerCapture(e.pointerId);
+    updateWipeFromClientX(e.clientX);
+  });
+  wipeBox.addEventListener("pointermove", (e) => { if (draggingWipe) updateWipeFromClientX(e.clientX); });
+  wipeBox.addEventListener("pointerup", () => { draggingWipe = false; });
+  wipeBox.addEventListener("pointercancel", () => { draggingWipe = false; });
+  window.addEventListener("keydown", (e) => {
+    if (currentMode !== "wipe") return;
+    if (e.key === "ArrowLeft") { wipePct = Math.max(0, wipePct - 2); applyWipePosition(); }
+    else if (e.key === "ArrowRight") { wipePct = Math.min(100, wipePct + 2); applyWipePosition(); }
+  });
+
+  $("btnCopyCli").addEventListener("click", async () => {
+    const txt = $("cliCode").textContent;
+    if (!txt) return;
+    try {
+      await navigator.clipboard.writeText(txt);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = txt; document.body.appendChild(ta); ta.select();
+      document.execCommand("copy"); ta.remove();
+    }
+    $("btnCopyCli").textContent = t("copied");
+    setTimeout(() => { $("btnCopyCli").textContent = t("copyCli"); }, 1400);
+  });
+
+  // Initialize
+  applyStaticI18n();
+  renderSummaryPane();
+  selectScene(0);
+})();
+</script>
+</body>
+</html>
